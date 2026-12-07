@@ -22,7 +22,7 @@ Django REST API for a movie discovery platform. I built it as the backend for th
 - Favorites and watchlist endpoints scoped to the authenticated user
 - Movie comments with author-only and staff-only deletion
 - OMDb lookup that degrades to a clean JSON error when the key is missing or the service fails
-- Curated seed catalog of eight science fiction, thriller, and action movies
+- Curated seed catalog of 50 films across science fiction, thriller, action, drama, cyberpunk, crime, adventure, and fantasy
 - Automated API tests and a GitHub Actions workflow on Python 3.12
 
 ## Project layout
@@ -216,7 +216,15 @@ The endpoint never raises an unhandled exception, so the frontend can show a use
 python manage.py seed_movies
 ```
 
-The command creates a `kma_curator` account with an unusable password and upserts eight curated movies with descriptions, directors, cast, genres, ratings, poster URLs, and YouTube trailers. Running it again updates the existing rows instead of duplicating them.
+The command creates a `kma_curator` account with an unusable password and upserts 50 curated films with descriptions, directors, cast, genres, ratings, Wikimedia poster URLs, and YouTube trailers. Running it again updates the existing rows instead of duplicating them, and the count stays at 50 for clean five-column grid rows.
+
+I keep every poster on HTTPS and verify each one returns HTTP 200 with an image content type before shipping catalog changes:
+
+```bash
+python manage.py verify_movie_media
+```
+
+The verifier also checks each trailer through the YouTube oEmbed endpoint and reports every dead or blocked URL.
 
 ## Tests
 
@@ -225,7 +233,7 @@ python manage.py check
 python manage.py test
 ```
 
-The suite covers registration, JWT login and refresh, logout blacklisting, profile updates, movie CRUD, ownership enforcement for movies and comments, search and filters, ordering validation, likes and dislikes, favorites, watchlist, comments, OMDb success and failure paths, and seed idempotency.
+The suite covers registration, JWT login and refresh, logout blacklisting, profile updates, movie CRUD, ownership enforcement for movies and comments, search and filters, ordering validation, likes and dislikes, favorites, watchlist, comments, OMDb success and failure paths, seed idempotency, and the 50-film catalog with HTTPS poster and trailer validation.
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs Django checks, verifies migrations are current, applies migrations, and runs the full suite on Python 3.12 for every push and pull request to `main`.
 
